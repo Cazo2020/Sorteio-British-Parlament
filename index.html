@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteio para Debate BP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <main class="bg-white rounded-2xl shadow-lg p-6 md:p-8 w-full max-w-4xl">
+        
+        <!-- Cabeçalho -->
+        <div class="text-center mb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Sorteio para Debate BP</h1>
+            <p class="text-gray-600 mt-2">Insira os nomes dos participantes (um por linha) para sortear as equipes.</p>
+        </div>
+
+        <!-- Área de Inserção de Nomes -->
+        <div class="mb-6">
+            <label for="name-input" class="block text-sm font-medium text-gray-700 mb-2">Lista de Participantes (mínimo 8, máximo 30):</label>
+            <textarea id="name-input" rows="10" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow" placeholder="Ana Silva&#10;Bruno Costa&#10;Carla Dias&#10;..."></textarea>
+            <p id="error-message" class="text-red-600 text-sm mt-2 hidden"></p>
+        </div>
+
+        <!-- Botão de Sorteio -->
+        <div class="flex justify-center mb-8">
+            <button id="sort-button" class="bg-indigo-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-105">
+                Sortear Debatedores
+            </button>
+        </div>
+        
+        <!-- Área de Resultados -->
+        <div id="results-area" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                
+                <!-- Coluna do Governo -->
+                <div id="government-card" class="bg-blue-50 border-2 border-blue-500 rounded-xl p-5">
+                    <h2 class="text-2xl font-bold text-center text-blue-800 mb-4">Governo</h2>
+                    <div class="space-y-4">
+                        <!-- Dupla 1 Governo -->
+                        <div>
+                            <h3 class="font-semibold text-lg text-blue-700 border-b border-blue-300 pb-1 mb-2">Dupla 1</h3>
+                            <div class="pl-2 space-y-1 text-blue-900">
+                                <p><strong>Primeiro Ministro:</strong> <span id="pm"></span></p>
+                                <p><strong>Adjunto do Governo:</strong> <span id="dpm"></span></p>
+                            </div>
+                        </div>
+                         <!-- Dupla 2 Governo -->
+                        <div>
+                            <h3 class="font-semibold text-lg text-blue-700 border-b border-blue-300 pb-1 mb-2">Dupla 2</h3>
+                            <div class="pl-2 space-y-1 text-blue-900">
+                                <p><strong>Extensionista do Governo:</strong> <span id="mg"></span></p>
+                                <p><strong>Whip do Governo:</strong> <span id="gw"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna da Oposição -->
+                <div id="opposition-card" class="bg-red-50 border-2 border-red-500 rounded-xl p-5">
+                    <h2 class="text-2xl font-bold text-center text-red-800 mb-4">Oposição</h2>
+                     <div class="space-y-4">
+                        <!-- Dupla 1 Oposição -->
+                        <div>
+                            <h3 class="font-semibold text-lg text-red-700 border-b border-red-300 pb-1 mb-2">Dupla 1</h3>
+                            <div class="pl-2 space-y-1 text-red-900">
+                                <p><strong>Líder da Oposição:</strong> <span id="lo"></span></p>
+                                <p><strong>Adjunto da Oposição:</strong> <span id="dlo"></span></p>
+                            </div>
+                        </div>
+                         <!-- Dupla 2 Oposição -->
+                        <div>
+                            <h3 class="font-semibold text-lg text-red-700 border-b border-red-300 pb-1 mb-2">Dupla 2</h3>
+                            <div class="pl-2 space-y-1 text-red-900">
+                                <p><strong>Extensionista da Oposição:</strong> <span id="mo"></span></p>
+                                <p><strong>Whip da Oposição:</strong> <span id="ow"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção de Espectadores -->
+            <div id="spectators-card" class="bg-gray-50 border-2 border-gray-400 rounded-xl p-5 mt-6">
+                <h2 class="text-2xl font-bold text-center text-gray-800 mb-4">Espectadores</h2>
+                <div id="spectators-list" class="text-center text-gray-700">
+                    <!-- Nomes dos espectadores serão inseridos aqui -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const nameInput = document.getElementById('name-input');
+        const sortButton = document.getElementById('sort-button');
+        const resultsArea = document.getElementById('results-area');
+        const errorMessage = document.getElementById('error-message');
+
+        // IDs para os cargos
+        const positions = {
+            pm: document.getElementById('pm'),
+            lo: document.getElementById('lo'),
+            dpm: document.getElementById('dpm'),
+            dlo: document.getElementById('dlo'),
+            mg: document.getElementById('mg'),
+            mo: document.getElementById('mo'),
+            gw: document.getElementById('gw'),
+            ow: document.getElementById('ow'),
+        };
+
+        const spectatorsList = document.getElementById('spectators-list');
+        const spectatorsCard = document.getElementById('spectators-card');
+
+        // Função para embaralhar um array (algoritmo de Fisher-Yates)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+
+            // Enquanto houver elementos para embaralhar
+            while (currentIndex !== 0) {
+                // Pega um elemento restante
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+
+                // E troca com o elemento atual
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+
+            return array;
+        }
+
+        sortButton.addEventListener('click', () => {
+            // 1. Obter e validar os nomes
+            const names = nameInput.value
+                .split('\n')
+                .map(name => name.trim())
+                .filter(name => name.length > 0);
+
+            if (names.length < 8) {
+                errorMessage.textContent = 'É necessário inserir pelo menos 8 nomes.';
+                errorMessage.classList.remove('hidden');
+                resultsArea.classList.add('hidden');
+                return;
+            }
+
+            if (names.length > 30) {
+                errorMessage.textContent = 'O sorteio suporta no máximo 30 nomes.';
+                errorMessage.classList.remove('hidden');
+                resultsArea.classList.add('hidden');
+                return;
+            }
+
+            errorMessage.classList.add('hidden');
+
+            // 2. Embaralhar a lista de nomes
+            const shuffledNames = shuffle([...names]);
+
+            // 3. Dividir os nomes
+            const debaters = shuffledNames.slice(0, 8);
+            const spectators = shuffledNames.slice(8);
+
+            const government = debaters.slice(0, 4);
+            const opposition = debaters.slice(4, 8);
+
+            // 4. Sortear as duplas e posições
+            // Embaralha dentro das duplas para randomizar os cargos
+            const govPair1 = shuffle(government.slice(0, 2));
+            const govPair2 = shuffle(government.slice(2, 4));
+            const oppPair1 = shuffle(opposition.slice(0, 2));
+            const oppPair2 = shuffle(opposition.slice(2, 4));
+
+            // 5. Atribuir os nomes às posições
+            positions.pm.textContent = govPair1[0];
+            positions.dpm.textContent = govPair1[1];
+            
+            positions.mg.textContent = govPair2[0];
+            positions.gw.textContent = govPair2[1];
+
+            positions.lo.textContent = oppPair1[0];
+            positions.dlo.textContent = oppPair1[1];
+            
+            positions.mo.textContent = oppPair2[0];
+            positions.ow.textContent = oppPair2[1];
+
+            // 6. Listar os espectadores
+            spectatorsList.innerHTML = ''; // Limpa a lista anterior
+            if (spectators.length > 0) {
+                spectatorsList.textContent = spectators.join(', ');
+                spectatorsCard.classList.remove('hidden');
+            } else {
+                spectatorsCard.classList.add('hidden');
+            }
+
+            // 7. Exibir a área de resultados
+            resultsArea.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
